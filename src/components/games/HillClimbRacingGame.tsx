@@ -7,6 +7,7 @@ import { secureRecordGameResult, secureUpdateTokens } from '@/lib/secureEconomy'
 import { useAuthStore } from '@/features/authStore';
 import { Gauge, Fuel, Coins, Trophy, Wrench, Play, RotateCcw, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { drawAAAVignette } from '@/lib/canvasAAAFX';
 
 interface Props {
   onClose: () => void;
@@ -1848,6 +1849,12 @@ export function HillClimbRacingGame({ onClose }: Props) {
 
       ctx.restore(); // Exit world transform
       ctx.restore(); // Exit high-DPI scaling
+
+      // AAA Screen-Space Cinematic Vignette
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      drawAAAVignette(ctx, canvas.width, canvas.height, 'rgba(56, 189, 248, 0.06)', 0.32);
+      ctx.restore();
 
       // Update React HUD state throttled
       setHudStats((prev) => ({

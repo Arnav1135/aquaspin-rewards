@@ -108,14 +108,19 @@ export function Poker3DGame({ onClose }: { onClose: () => void }) {
                   <PostFXManager />
                   <Physics>
                     {/* Poker Table */}
+                    <pointLight position={[0, 5.5, 0]} intensity={2.8} color="#fef08a" distance={18} decay={2} />
                     <RigidBody type="fixed" colliders="hull" friction={1}>
                       <mesh position={[0, -0.5, 0]} receiveShadow>
-                        <cylinderGeometry args={[5, 5, 1, 32]} />
-                        <meshStandardMaterial color="#064e3b" roughness={0.8} />
+                        <cylinderGeometry args={[5, 5, 1, 64]} />
+                        <meshStandardMaterial color="#064e3b" roughness={0.85} />
                       </mesh>
-                      <mesh position={[0, 0.1, 0]}>
-                        <ringGeometry args={[4.5, 5.2, 32]} />
-                        <meshStandardMaterial color="#451a03" roughness={0.4} />
+                      <mesh position={[0, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+                        <ringGeometry args={[4.5, 5.2, 64]} />
+                        <meshPhysicalMaterial color="#451a03" roughness={0.18} metalness={0.15} clearcoat={0.95} clearcoatRoughness={0.08} />
+                      </mesh>
+                      <mesh position={[0, 0.12, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                        <ringGeometry args={[4.45, 4.52, 64]} />
+                        <meshStandardMaterial color="#fbbf24" metalness={0.95} roughness={0.15} emissive="#78350f" emissiveIntensity={0.3} />
                       </mesh>
                     </RigidBody>
 

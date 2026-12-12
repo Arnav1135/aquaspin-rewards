@@ -7,7 +7,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { ResponsiveCanvas as Canvas } from '@/components/ui/ResponsiveCanvas';
 import { useFrame, useThree } from '@react-three/fiber';;
 import { Physics, RigidBody, CuboidCollider, CylinderCollider, RapierRigidBody } from '@react-three/rapier';
-import { Box, Cylinder, Trail, Center } from '@react-three/drei';
+import { Box, Cylinder, Trail, Center, Environment } from '@react-three/drei';
 import * as THREE from 'three';
 import { Button } from '@/components/ui/Button';
 import { audio } from '@/lib/audioEngine';
@@ -293,6 +293,10 @@ export function DartsGame({ onClose }: Props) {
 <PostFXManager />
 <ParticleManager />
 <Physics>
+               <Environment preset="lobby" />
+               <ambientLight intensity={0.45} />
+               <pointLight position={[0, 3.5, -6]} intensity={3.2} color="#fef3c7" distance={18} decay={2} />
+               <pointLight position={[2.5, 2.0, -3]} intensity={1.5} color="#38bdf8" distance={12} decay={2} />
                <DartsCamera flyingDart={flyingDartPos} />
                
                <RigidBody type="fixed" name="floor">

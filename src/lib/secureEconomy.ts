@@ -124,8 +124,12 @@ export async function secureUpdateTokens(userId: string, amountChange: number) {
 
   return withUserLock(userId, async () => {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.user || (session.user.id !== userId && session.user.email !== 'vermaarnav113@gmail.com')) {
+    const isAdmin = session?.user?.email === 'vermaarnav113@gmail.com';
+    if (!session?.user || (session.user.id !== userId && !isAdmin)) {
       throw new Error('Unauthorized token operation.');
+    }
+    if (cleanAmount > 0 && !isAdmin) {
+      throw new Error('Unauthorized: Clients cannot mint positive tokens directly.');
     }
 
     const { data, error } = await (supabase as any).rpc('update_user_tokens', {

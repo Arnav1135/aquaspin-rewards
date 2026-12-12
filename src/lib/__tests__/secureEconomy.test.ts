@@ -88,16 +88,20 @@ describe('secureEconomy', () => {
   });
 
   describe('secureUpdateTokens', () => {
-    it('should successfully update tokens', async () => {
+    it('should successfully deduct tokens', async () => {
       vi.mocked(supabase.rpc as any).mockResolvedValueOnce({ data: { success: true }, error: null });
 
-      const result = await secureUpdateTokens('user-1', 50);
+      const result = await secureUpdateTokens('user-1', -50);
 
       expect(supabase.rpc).toHaveBeenCalledWith('update_user_tokens', {
         p_user_id: 'user-1',
-        p_amount_change: 50,
+        p_amount_change: -50,
       });
       expect(result).toEqual({ data: { success: true }, error: null });
+    });
+
+    it('should reject positive token minting from non-admin clients', async () => {
+      await expect(secureUpdateTokens('user-1', 50)).rejects.toThrow('Unauthorized: Clients cannot mint positive tokens directly.');
     });
 
     it('should throw an error if RPC fails', async () => {

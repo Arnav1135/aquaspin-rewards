@@ -162,7 +162,7 @@ function Puck({ onGoal }: { onGoal: (isPlayer: boolean) => void }) {
         audio.playClick(900, 0.04, 'triangle');
       }}
     >
-      <mesh castShadow receiveShadow position={[0, 0.1, 0]} geometry={puckGeo} material={puckMat}>
+      <mesh name="airhockey-puck" castShadow receiveShadow position={[0, 0.1, 0]} geometry={puckGeo} material={puckMat}>
         <pointLight color="#ffffff" intensity={3} distance={5} decay={2} />
       </mesh>
     </RigidBody>
@@ -170,6 +170,21 @@ function Puck({ onGoal }: { onGoal: (isPlayer: boolean) => void }) {
 }
 
 import { useAIGameEngine } from '@/hooks/useAIGameEngine';
+
+function AIPaddleController({ aiRef }: { aiRef: React.MutableRefObject<RapierRigidBody | null> }) {
+  useFrame((state) => {
+    if (aiRef.current) {
+      const puckObj = state.scene.getObjectByName('airhockey-puck');
+      const targetX = puckObj
+        ? THREE.MathUtils.clamp(puckObj.position.x, -TABLE_W / 2 + PADDLE_R, TABLE_W / 2 - PADDLE_R)
+        : Math.sin(state.clock.getElapsedTime() * 1.6) * 2.2;
+      const currentPos = aiRef.current.translation();
+      const newX = THREE.MathUtils.lerp(currentPos.x, targetX, 0.12);
+      aiRef.current.setNextKinematicTranslation({ x: newX, y: 0, z: -TABLE_H / 3 });
+    }
+  });
+  return null;
+}
 
 export function AirHockey3DGame({ onClose }: { onClose: () => void }) {
   useAIGameEngine('airhockey3d', 'Air Hockey 3D', 'arcade', '3d-threejs');
@@ -199,19 +214,6 @@ export function AirHockey3DGame({ onClose }: { onClose: () => void }) {
     playerRef.current.setNextKinematicTranslation({ x, y: 0, z });
   };
 
-  useFrame((state) => {
-    // Better AI that actually chases the puck
-    if (aiRef.current) {
-      // Find the puck position if it exists in the scene
-      const puckPos = state.scene.children.find(c => c.type === 'Group' && (c as any).userData?.isPuck)?.position;
-      const targetX = puckPos ? THREE.MathUtils.clamp(puckPos.x, -TABLE_W/2 + PADDLE_R, TABLE_W/2 - PADDLE_R) : Math.sin(state.clock.getElapsedTime()) * 2;
-      
-      const currentPos = aiRef.current.translation();
-      const newX = THREE.MathUtils.lerp(currentPos.x, targetX, 0.1);
-      aiRef.current.setNextKinematicTranslation({ x: newX, y: 0, z: -TABLE_H/3 });
-    }
-  });
-
   return (
     <GameFrame 
       title="3D Neon Air Hockey [v2.5 AAA]" 
@@ -238,6 +240,7 @@ export function AirHockey3DGame({ onClose }: { onClose: () => void }) {
         
         <Paddle isPlayer={true} rigidBodyRef={playerRef} position={[0, 0, TABLE_H/3]} color="#00ffcc" />
         <Paddle isPlayer={false} rigidBodyRef={aiRef} position={[0, 0, -TABLE_H/3]} color="#ff0055" />
+        <AIPaddleController aiRef={aiRef} />
         
         {/* Cinematic overhead camera for Air Hockey */}
         <PerspectiveCamera makeDefault position={[0, 15, 12]} fov={45} rotation={[-0.9, 0, 0]} />

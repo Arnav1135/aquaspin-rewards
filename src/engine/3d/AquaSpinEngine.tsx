@@ -1,7 +1,12 @@
 import { ReactNode, useMemo, Suspense, useEffect } from 'react';
 import * as THREE from 'three';
 import { ResponsiveCanvas as Canvas } from '@/components/ui/ResponsiveCanvas';
-import { useThree } from '@react-three/fiber';;
+import { useThree } from '@react-three/fiber';
+import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
+import { PerformanceMonitor, Preload } from '@react-three/drei';
+import { Physics } from '@react-three/rapier';
+import { LightingSystem } from './LightingSystem';
+import { CameraSystem } from './CameraSystem';
 
 function WebGLCleanup() {
   const { gl } = useThree();
@@ -12,13 +17,6 @@ function WebGLCleanup() {
   }, [gl]);
   return null;
 }
-
-import { EffectComposer, Bloom, Vignette, ToneMapping, SSR, SSAO, DepthOfField, ChromaticAberration, BrightnessContrast, HueSaturation } from '@react-three/postprocessing';
-import { BlendFunction } from 'postprocessing';
-import { PerformanceMonitor, Preload } from '@react-three/drei';
-import { Physics } from '@react-three/rapier';
-import { LightingSystem } from './LightingSystem';
-import { CameraSystem } from './CameraSystem';
 
 export interface AquaSpinEngineProps {
   children: ReactNode;
@@ -45,7 +43,6 @@ export function AquaSpinEngine({
   orthographic = false,
   zoom = 45
 }: AquaSpinEngineProps) {
-  
   const dpr = useMemo(() => {
     if (quality === 'low') return 1;
     return typeof window !== 'undefined' ? Math.min(2, window.devicePixelRatio) : 1;
@@ -60,16 +57,16 @@ export function AquaSpinEngine({
         dpr={dpr}
         gl={{
           antialias: quality === 'high',
-          powerPreference: "high-performance",
+          powerPreference: 'high-performance',
           alpha: true
         }}
       >
         <Suspense fallback={null}>
           <WebGLCleanup />
           <PerformanceMonitor onDecline={() => {}} />
-          
+
           <LightingSystem preset={environmentPreset} shadowMapSize={shadowMapSize} quality={quality} />
-          
+
           <CameraSystem mode={cameraMode} orthographic={orthographic} zoom={zoom} />
 
           {enablePhysics ? (
@@ -81,37 +78,17 @@ export function AquaSpinEngine({
           )}
 
           {enablePostProcessing && (
-            <EffectComposer multisampling={quality === 'high' ? 4 : 0}>
-              <ToneMapping 
-                blendFunction={BlendFunction.NORMAL} 
-                adaptive={true} 
-                resolution={256}
-                middleGrey={0.6}
-                maxLuminance={16.0}
-                averageLuminance={1.0}
-                adaptationRate={1.0}
+            <EffectComposer multisampling={0}>
+              <Bloom
+                intensity={bloomIntensity}
+                luminanceThreshold={0.75}
+                luminanceSmoothing={0.9}
+                mipmapBlur={quality !== 'low'}
               />
-              <BrightnessContrast brightness={0.02} contrast={0.1} />
-              <HueSaturation hue={0} saturation={0.05} />
-              
-              {quality === 'high' ? (
-                <SSR />
-              ) : <></>}
-              
-              {cameraMode === 'cinematic' && quality === 'high' ? (
-                <DepthOfField focusDistance={0} focalLength={0.04} bokehScale={3} height={480} />
-              ) : <></>}
-
-              <Bloom 
-                intensity={bloomIntensity} 
-                luminanceThreshold={0.6} 
-                luminanceSmoothing={0.9} 
-                mipmapBlur={quality !== 'low'} 
-              />
-              <Vignette eskil={false} offset={0.1} darkness={0.65} />
+              <Vignette eskil={false} offset={0.1} darkness={0.6} />
             </EffectComposer>
           )}
-          
+
           <Preload all />
         </Suspense>
       </Canvas>

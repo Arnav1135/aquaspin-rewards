@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber';;
 import { Environment, ContactShadows, OrbitControls, Sparkles, Html, PerspectiveCamera, MeshReflectorMaterial } from '@react-three/drei';
 import { useSpring, a } from '@react-spring/three';
 import * as THREE from 'three';
-import { EffectComposer, DepthOfField, Bloom, Vignette } from '@react-three/postprocessing';
+import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 import { audio } from './audioManager';
 import confetti from 'canvas-confetti';
 
@@ -437,10 +437,9 @@ export default function WaterSort3D({ level = 1, onWin }: { level: number, onWin
       </group>
 
       {/* Phase 31: Cinematic Post-Processing */}
-      <EffectComposer>
-        <DepthOfField focusDistance={0.015} focalLength={0.05} bokehScale={3} height={480} />
-        <Bloom luminanceThreshold={0.5} luminanceSmoothing={0.9} height={300} intensity={1.5} />
-        <Vignette eskil={false} offset={0.1} darkness={0.8} />
+      <EffectComposer multisampling={0}>
+        <Bloom luminanceThreshold={0.7} luminanceSmoothing={0.9} mipmapBlur intensity={1.1} />
+        <Vignette eskil={false} offset={0.1} darkness={0.65} />
       </EffectComposer>
 
       {isGenerating && (

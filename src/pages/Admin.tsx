@@ -4,6 +4,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { TelemetryCharts } from "@/components/admin/TelemetryCharts";
 import { Shield, Users, Coins, Activity, Megaphone, Trash2, Ban } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { secureUpdateTokens } from "@/lib/secureEconomy";
 import toast from "react-hot-toast";
 import { motion } from "framer-motion";
 
@@ -111,8 +112,11 @@ export default function Admin() {
                     
                     if(uid.includes("@")) return toast.error("Please use User UUID, not email.");
                     
-                    const { error } = await (supabase as any).rpc("update_user_tokens", { p_user_id: uid, p_amount_change: amt });
-                    if (error) return toast.error(error.message);
+                    try {
+                      await secureUpdateTokens(uid, amt);
+                    } catch (err: any) {
+                      return toast.error(err?.message || "Injection rejected");
+                    }
                     
                     await (supabase as any).from("notifications").insert({
                       user_id: uid,

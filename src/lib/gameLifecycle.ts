@@ -1,3 +1,5 @@
+import { clearGameTimers } from './gameTimers';
+
 /**
  * ONE SOURCE OF TRUTH FOR FULLSCREEN AND GAME EXITS
  * Prevents multiple games/components from fighting over viewport control.
@@ -58,13 +60,8 @@ export async function exitGameExperience(onClose: () => void) {
     document.body.style.overflow = "auto";
     document.documentElement.style.overflow = "auto";
 
-    // 3. Clear all global intervals and timeouts if possible
-    // (Note: To safely clear all, we would track them, but for now we clear the highest known ID)
-    const highestId = window.setTimeout(() => {}, 0);
-    for (let i = highestId; i >= 0; i--) {
-      window.clearTimeout(i);
-      window.clearInterval(i);
-    }
+    // 3. Clear only registered game timers (never wipe global auth/network intervals)
+    clearGameTimers();
 
     // 4. Force React/DOM to tick, then invoke the callback
     requestAnimationFrame(() => {

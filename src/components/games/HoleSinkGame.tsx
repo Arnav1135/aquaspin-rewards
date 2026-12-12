@@ -676,7 +676,7 @@ function CameraController({ playerHole }: { playerHole: HoleEntity }) {
 // ==========================================
 
 export function HoleSinkGame({ onClose }: { onClose: () => void }) {
-  const { profile, isGuest } = useAuthStore();
+  const { profile, isGuest, updateProfile } = useAuthStore();
   const [gameMode, setGameMode] = useState<GameMode>('BATTLE_ROYALE');
   const [gameState, setGameState] = useState<GameState>('BETTING');
   const [betAmount, setBetAmount] = useState(25);
@@ -788,6 +788,7 @@ export function HoleSinkGame({ onClose }: { onClose: () => void }) {
       }
       try {
         await secureUpdateTokens(profile.id, -betAmount);
+        updateProfile({ tokens: (profile.tokens || 0) - betAmount });
       } catch (err: any) {
         toast.error(err?.message || 'Transaction failed');
         return;
@@ -869,7 +870,19 @@ export function HoleSinkGame({ onClose }: { onClose: () => void }) {
             betAmount: 0,
             earnedAmount: totalWin,
             xpEarned: Math.floor(betAmount * (rank === 1 ? 0.35 : 0.15))
-          });
+          })
+            .then((res) => {
+              if (res?.data != null && typeof res.data === 'number') {
+                updateProfile({ tokens: res.data });
+              } else {
+                const currentLive = useAuthStore.getState().profile?.tokens ?? (profile.tokens || 0);
+                updateProfile({ tokens: currentLive + totalWin });
+              }
+            })
+            .catch(() => {
+              const currentLive = useAuthStore.getState().profile?.tokens ?? (profile.tokens || 0);
+              updateProfile({ tokens: currentLive + totalWin });
+            });
         }
       } else {
         audio.play('ui', 'lose');

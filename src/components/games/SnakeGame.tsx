@@ -47,7 +47,7 @@ export default function SnakeGame({ onClose }: Props) {
   });
   const rafRef = useRef(0);
   const lastTickRef = useRef(0);
-  const { profile } = useAuthStore();
+  const { profile, updateProfile } = useAuthStore();
   const [phase, setPhase] = useState<'idle' | 'playing' | 'dead'>('idle');
   const [score, setScore] = useState(0);
   const [best, setBest] = useState(parseInt(localStorage.getItem('snake-best') || '0'));
@@ -209,9 +209,19 @@ export default function SnakeGame({ onClose }: Props) {
       // Award tokens based on score
       if (profile) {
         const earned = st.score * 10;
-        secureRecordGameResult({ userId: profile.id, betAmount: 0, earnedAmount: earned, xpEarned: st.score })
-          .catch(console.error);
-        if (earned > 0) toast.success(`+${earned.toLocaleString()} Tokens earned!`);
+        if (earned > 0) {
+          secureRecordGameResult({ userId: profile.id, betAmount: 0, earnedAmount: earned, xpEarned: st.score })
+            .then((res) => {
+              if (res?.data != null && typeof res.data === 'number') {
+                updateProfile({ tokens: res.data });
+              } else {
+                const currentLive = useAuthStore.getState().profile?.tokens ?? profile.tokens;
+                updateProfile({ tokens: currentLive + earned });
+              }
+            })
+            .catch(console.error);
+          toast.success(`+${earned.toLocaleString()} Tokens earned!`);
+        }
       }
       return;
     }

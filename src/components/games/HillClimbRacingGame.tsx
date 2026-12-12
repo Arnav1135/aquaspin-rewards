@@ -197,6 +197,7 @@ const UPGRADE_COSTS = [150, 300, 600, 1200, 2500, 5000];
 export function HillClimbRacingGame({ onClose }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const profile = useAuthStore((s) => s.profile);
+  const updateProfile = useAuthStore((s) => s.updateProfile);
 
   // Selected vehicle & unlocked vehicles
   const [selectedVehicle, setSelectedVehicle] = useState<VehicleType>(() => {
@@ -1890,13 +1891,26 @@ export function HillClimbRacingGame({ onClose }: Props) {
       // Secure economy reward token integration
       if (profile?.id && coinsWon > 0) {
         const tokenBonus = Math.floor(coinsWon / 10); // 1 token per 10 coins
-        secureUpdateTokens(profile.id, tokenBonus).catch(() => {});
-        secureRecordGameResult({
-          userId: profile.id,
-          betAmount: 0,
-          earnedAmount: tokenBonus,
-          xpEarned: Math.min(250, finalDist * 2),
-        }).catch(() => {});
+        if (tokenBonus > 0) {
+          secureRecordGameResult({
+            userId: profile.id,
+            betAmount: 0,
+            earnedAmount: tokenBonus,
+            xpEarned: Math.min(250, finalDist * 2),
+          })
+            .then((res) => {
+              if (res?.data != null && typeof res.data === 'number') {
+                updateProfile({ tokens: res.data });
+              } else {
+                const currentLive = useAuthStore.getState().profile?.tokens ?? profile.tokens;
+                updateProfile({ tokens: currentLive + tokenBonus });
+              }
+            })
+            .catch(() => {
+              const currentLive = useAuthStore.getState().profile?.tokens ?? profile.tokens;
+              updateProfile({ tokens: currentLive + tokenBonus });
+            });
+        }
       }
     }
   }, [gameState, profile?.id]);

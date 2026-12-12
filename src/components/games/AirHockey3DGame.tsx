@@ -89,6 +89,16 @@ function AirHockeyTable() {
       <RigidBody type="fixed" restitution={0.8} friction={0}>
         <mesh position={[(TABLE_W + GOAL_W) / 4, 0.3, TABLE_H / 2 + 0.25]} receiveShadow castShadow geometry={wallWGeo} material={wallWBotMat} />
       </RigidBody>
+
+      {/* Neon Goal-Zone Floor Strips */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, -TABLE_H / 2 + 0.15]}>
+        <planeGeometry args={[GOAL_W, 0.18]} />
+        <meshStandardMaterial color="#ff0055" emissive="#ff0055" emissiveIntensity={2.8} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, TABLE_H / 2 - 0.15]}>
+        <planeGeometry args={[GOAL_W, 0.18]} />
+        <meshStandardMaterial color="#00ffcc" emissive="#00ffcc" emissiveIntensity={2.8} />
+      </mesh>
     </group>
   );
 }
@@ -107,6 +117,7 @@ function Paddle({ position, color, isPlayer, rigidBodyRef }: { position: [number
       <group>
         <mesh position={[0, 0.3, 0]} castShadow geometry={paddleBaseGeo} material={mat} />
         <mesh position={[0, 0.65, 0]} castShadow geometry={paddleTopGeo} material={paddleTopMat} />
+        <pointLight position={[0, 0.9, 0]} color={color} intensity={1.8} distance={4.5} decay={2} />
       </group>
     </RigidBody>
   );

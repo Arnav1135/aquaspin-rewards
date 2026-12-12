@@ -78,6 +78,22 @@ function BowlingLane() {
       <RigidBody type="fixed" restitution={0.2} friction={0.5}>
         <mesh position={[0, 1, -15.5]} geometry={backWallGeo} material={backWallMat} />
       </RigidBody>
+
+      {/* AAA Neon Gutter LED Strips & Foul Line */}
+      <mesh position={[-2.02, 0.02, -5]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.06, 20]} />
+        <meshStandardMaterial color="#00f0ff" emissive="#00f0ff" emissiveIntensity={2.2} />
+      </mesh>
+      <mesh position={[2.02, 0.02, -5]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.06, 20]} />
+        <meshStandardMaterial color="#a855f7" emissive="#a855f7" emissiveIntensity={2.2} />
+      </mesh>
+      <mesh position={[0, 0.01, 2.5]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[4, 0.08]} />
+        <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={1.5} />
+      </mesh>
+      {/* Overhead Pin-Deck Spotlight */}
+      <pointLight position={[0, 4.5, -12]} intensity={3.5} color="#e0f2fe" distance={14} decay={2} />
     </group>
   );
 }

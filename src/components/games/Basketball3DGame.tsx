@@ -143,7 +143,7 @@ function Basketball({ shooting, power, onResult, isScored }: { shooting: boolean
     >
       <mesh castShadow receiveShadow>
         <sphereGeometry args={[0.4, 32, 32]} />
-        <meshStandardMaterial color="#cc5500" metalness={0.1} roughness={0.8} />
+        <meshPhysicalMaterial color="#d95b16" metalness={0.08} roughness={0.55} clearcoat={0.35} clearcoatRoughness={0.3} />
       </mesh>
     </RigidBody>
   );
@@ -199,13 +199,24 @@ export function Basketball3DGame({ onClose }: { onClose: () => void }) {
         environmentPreset="studio"
       >
         
-        {/* Floor */}
+        {/* Polished Hardwood Court Floor + Markings */}
         <RigidBody type="fixed" friction={1} restitution={0.5}>
           <mesh rotation={[-Math.PI/2, 0, 0]} receiveShadow position={[0, 0, 0]}>
             <planeGeometry args={[20, 20]} />
-            <meshStandardMaterial color="#aa6633" metalness={0.1} roughness={0.4} />
+            <meshPhysicalMaterial color="#9c5c2e" metalness={0.05} roughness={0.22} clearcoat={0.9} clearcoatRoughness={0.12} />
           </mesh>
         </RigidBody>
+        {/* Key & 3-Point Arc Markings */}
+        <mesh rotation={[-Math.PI/2, 0, 0]} position={[0, 0.01, -4.5]}>
+          <ringGeometry args={[5.4, 5.52, 64, 1, 0, Math.PI]} />
+          <meshBasicMaterial color="#fef08a" transparent opacity={0.65} />
+        </mesh>
+        <mesh rotation={[-Math.PI/2, 0, 0]} position={[0, 0.01, -2.5]}>
+          <planeGeometry args={[3.6, 0.08]} />
+          <meshBasicMaterial color="#fef08a" transparent opacity={0.6} />
+        </mesh>
+        {/* LED Backboard Rim Accent */}
+        <pointLight position={[0, 4.5, -3.5]} intensity={1.8} color="#ff8800" distance={10} />
 
         <Hoop isScored={result === 'score'} />
         

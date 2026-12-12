@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { Button } from '@/components/ui/Button';
 import { playTone, vibrate } from '@/lib/utils';
 import toast from 'react-hot-toast';
+import { drawAAAMotes, drawAAAVignette } from '@/lib/canvasAAAFX';
 
 interface Props { onClose: () => void }
 
@@ -283,6 +284,9 @@ export function NinjaFruitGame({ onClose }: Props) {
         ctx.textAlign = 'center';
         ctx.fillText(`${gs.combo}x COMBO!`, W/2, 80);
       }
+
+      drawAAAMotes(ctx, W, H, Date.now(), 16, 'rgba(52, 211, 153, 0.22)');
+      drawAAAVignette(ctx, W, H, 'rgba(16, 185, 129, 0.08)', 0.42);
 
       // Idle
       if (gs.phase === 'idle') {

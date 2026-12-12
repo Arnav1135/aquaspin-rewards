@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { DedicatedCloseButton } from '@/components/ui/DedicatedCloseButton';
 import { audio } from '@/lib/audioEngine';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { QualityManager, PostFXManager } from '@/engine/aaa';
 import toast from 'react-hot-toast';
 import { Trophy, Timer, Zap, Play, RotateCcw, Shield, Crown, HelpCircle } from 'lucide-react';
 
@@ -1290,47 +1291,51 @@ export function HoleSinkGame({ onClose }: { onClose: () => void }) {
             camera={{ position: [0, 18, 20], fov: 50, near: 0.1, far: 800 }}
             gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}
           >
-            {/* Atmospheric Skybox Dome */}
-            <color attach="background" args={['#090d16']} />
+            <QualityManager>
+              <PostFXManager />
+              {/* Atmospheric Skybox Dome */}
+              <color attach="background" args={['#090d16']} />
+              <fog attach="fog" args={['#090d16', 90, 260]} />
 
-            {/* Vibrant Ambient & Directional Sunlight */}
-            <ambientLight intensity={1.1} />
-            <hemisphereLight args={['#38bdf8', '#1e293b', 0.9]} />
-            <directionalLight
-              position={[50, 75, 40]}
-              intensity={2.4}
-              castShadow
-              shadow-mapSize={[2048, 2048]}
-              shadow-camera-near={10}
-              shadow-camera-far={300}
-              shadow-camera-left={-ARENA_RADIUS}
-              shadow-camera-right={ARENA_RADIUS}
-              shadow-camera-top={ARENA_RADIUS}
-              shadow-camera-bottom={-ARENA_RADIUS}
-            />
-            {/* Fill Point Lights */}
-            <pointLight position={[0, 30, 0]} intensity={2.5} color="#38bdf8" distance={250} />
-            <pointLight position={[60, 20, 60]} intensity={1.8} color="#eab308" distance={150} />
-            <pointLight position={[-60, 20, -60]} intensity={1.8} color="#06b6d4" distance={150} />
+              {/* Vibrant Ambient & Directional Sunlight */}
+              <ambientLight intensity={1.1} />
+              <hemisphereLight args={['#38bdf8', '#1e293b', 0.9]} />
+              <directionalLight
+                position={[50, 75, 40]}
+                intensity={2.4}
+                castShadow
+                shadow-mapSize={[2048, 2048]}
+                shadow-camera-near={10}
+                shadow-camera-far={300}
+                shadow-camera-left={-ARENA_RADIUS}
+                shadow-camera-right={ARENA_RADIUS}
+                shadow-camera-top={ARENA_RADIUS}
+                shadow-camera-bottom={-ARENA_RADIUS}
+              />
+              {/* Fill Point Lights */}
+              <pointLight position={[0, 30, 0]} intensity={2.5} color="#38bdf8" distance={250} />
+              <pointLight position={[60, 20, 60]} intensity={1.8} color="#eab308" distance={150} />
+              <pointLight position={[-60, 20, -60]} intensity={1.8} color="#06b6d4" distance={150} />
 
-            {/* Arena Floor */}
-            <ArenaFloor onPointerMoveGround={handleGroundPointerMove} />
+              {/* Arena Floor */}
+              <ArenaFloor onPointerMoveGround={handleGroundPointerMove} />
 
-            {/* City Props */}
-            {propsList.map((prop) => (
-              <PropMesh key={prop.id} prop={prop} />
-            ))}
+              {/* City Props */}
+              {propsList.map((prop) => (
+                <PropMesh key={prop.id} prop={prop} />
+              ))}
 
-            {/* Player Hole */}
-            <HoleMesh entity={player} />
+              {/* Player Hole */}
+              <HoleMesh entity={player} />
 
-            {/* AI Rivals */}
-            {aiHoles.map((ai) => (
-              <HoleMesh key={ai.id} entity={ai} />
-            ))}
+              {/* AI Rivals */}
+              {aiHoles.map((ai) => (
+                <HoleMesh key={ai.id} entity={ai} />
+              ))}
 
-            {/* Dynamic Camera tracking */}
-            <CameraController playerHole={player} />
+              {/* Dynamic Camera tracking */}
+              <CameraController playerHole={player} />
+            </QualityManager>
           </Canvas>
         </div>
 

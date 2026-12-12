@@ -10,15 +10,15 @@ export const PostFXManager: React.FC = () => {
 
   const isHighQuality = settings.shadowMapSize >= 2048;
 
-  // Adaptive bloom settings to prevent over-blooming particles
-  const bloomIntensity = tier === 'ULTRA' ? 1.0 : (tier === 'HIGH' ? 0.75 : 0.5);
-  const bloomThreshold = tier === 'ULTRA' ? 0.95 : 0.85; // Higher threshold prevents standard bright objects from glowing
+  // Adaptive bloom settings to prevent over-blooming particles while making HDR highlights pop
+  const bloomIntensity = tier === 'ULTRA' ? 1.1 : (tier === 'HIGH' ? 0.85 : 0.55);
+  const bloomThreshold = tier === 'ULTRA' ? 0.9 : (tier === 'HIGH' ? 0.82 : 0.85);
 
   return (
     <EffectComposer multisampling={settings.antialiasing ? 4 : 0}>
       {settings.antialiasing ? <SMAA /> : <></>}
       
-      <Vignette eskil={false} offset={0.1} darkness={1.1} blendFunction={BlendFunction.NORMAL} />
+      <Vignette eskil={false} offset={0.12} darkness={0.68} blendFunction={BlendFunction.NORMAL} />
       
       <Bloom 
         luminanceThreshold={bloomThreshold} 

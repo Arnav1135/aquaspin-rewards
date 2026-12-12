@@ -14,6 +14,7 @@ import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { gsap } from 'gsap';
+import { QualityManager, PostFXManager } from '@/engine/aaa';
 
 interface Props { onClose: () => void }
 
@@ -606,17 +607,20 @@ export function LudoGame({ onClose }: Props) {
           <LayerA_ErrorBoundary onSoftReset={() => setChaosCrash(false)}>
             {chaosCrash && (() => { throw new Error("Chaos Test: Simulated Render Crash in LudoGame") })()}
             <Canvas shadows camera={{ position: [0, 8, 4], fov: 45 }} gl={{ antialias: false, powerPreference: "high-performance" }}>
-              <SceneContent
-                tokens={tokens}
-                movable={movable}
-                rolling={rolling}
-                theme={theme}
-                cameraState={cameraState}
-                activeColor={currentColor}
-                playerConfig={playerConfig}
-                onRollComplete={handleRollComplete}
-                onTokenClick={handleTokenClick}
-              />
+              <QualityManager>
+                <PostFXManager />
+                <SceneContent
+                  tokens={tokens}
+                  movable={movable}
+                  rolling={rolling}
+                  theme={theme}
+                  cameraState={cameraState}
+                  activeColor={currentColor}
+                  playerConfig={playerConfig}
+                  onRollComplete={handleRollComplete}
+                  onTokenClick={handleTokenClick}
+                />
+              </QualityManager>
             </Canvas>
           </LayerA_ErrorBoundary>
         ) : (

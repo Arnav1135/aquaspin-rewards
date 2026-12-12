@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { Button } from '@/components/ui/Button';
 import { vibrate } from '@/lib/utils';
 import { audio } from '@/lib/audioEngine';
+import { drawAAAMotes, drawAAAVignette } from '@/lib/canvasAAAFX';
 import { GameFrame } from './GameFrame';
 
 interface Props { onClose: () => void }
@@ -395,6 +396,10 @@ export function FlappyBirdGame({ onClose }: Props) {
 
         ctx.restore();
       }
+
+      // AAA Atmospheric Post-FX
+      drawAAAMotes(ctx, W, H, Date.now(), 14, 'rgba(255, 255, 255, 0.25)');
+      drawAAAVignette(ctx, W, H, 'rgba(56, 189, 248, 0.08)', 0.35);
 
       // 4D HUD 
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.beginPath(); ctx.roundRect(8, 8, 160, 48, 8); ctx.fill();

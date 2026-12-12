@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import * as THREE from 'three';
 import { Canvas as R3FCanvas, useThree } from '@react-three/fiber';
 
 /**
@@ -104,11 +105,15 @@ export const ResponsiveCanvas = React.forwardRef<any, any>((props, ref) => {
     <div className="relative w-full h-full">
       <R3FCanvas
         ref={ref}
+        shadows={props.shadows ?? { type: THREE.PCFSoftShadowMap }}
         dpr={props.dpr || [1, dpr]}
         gl={{
           powerPreference: 'high-performance',
           antialias: true,
           alpha: true,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.15,
+          outputColorSpace: THREE.SRGBColorSpace,
           preserveDrawingBuffer: false,
           failIfMajorPerformanceCaveat: false,
           ...(props.gl || {}),

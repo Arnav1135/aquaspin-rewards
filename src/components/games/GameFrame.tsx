@@ -57,12 +57,14 @@ export function GameFrame({
       exit={{ opacity: 0, scale: 0.9, y: 20 }}
       transition={{ type: "spring", damping: 25, stiffness: 300 }}
       className={cn(
-        'w-full h-full flex flex-col relative overflow-hidden bg-[#0D1B36] sm:rounded-3xl shadow-2xl shadow-[#7682B9]/20 sm:border border-[#C7E9F7] max-w-[1400px] mx-auto',
+        'w-full h-full flex flex-col relative overflow-hidden bg-gradient-to-b from-[#0f2042] via-[#0b1730] to-[#070f20] sm:rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.65),0_0_40px_rgba(56,189,248,0.14)] sm:border border-cyan-300/30 max-w-[1400px] mx-auto',
         fullscreen ? 'fixed inset-0 h-[100dvh] z-[9999] rounded-none border-none max-w-none' : '',
         isWarping && 'level-warp-active warp-lines',
         className
       )}
     >
+      {/* Subtle AAA Ambient Studio Rim Glow */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.12),transparent_60%)] z-0" />
       {/* ── Top Scrim Bar ── */}
       {showTopScrim && (
         <div className="z-50 absolute top-0 left-0 right-0 h-[50px] flex items-center justify-between px-4 bg-white/10 backdrop-blur-md border-b border-white/20" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>

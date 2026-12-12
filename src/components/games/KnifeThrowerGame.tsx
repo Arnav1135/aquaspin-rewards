@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { Button } from '@/components/ui/Button';
 import { vibrate } from '@/lib/utils';
 import { audio } from '@/lib/audioEngine';
+import { drawAAAMotes, drawAAAVignette } from '@/lib/canvasAAAFX';
 import { X } from 'lucide-react';
 
 interface Props { onClose: () => void }
@@ -511,6 +512,8 @@ export function KnifeThrowerGame({ onClose }: Props) {
       });
 
       ctx.setTransform(1, 0, 0, 1, 0, 0); // reset screen shake
+      drawAAAMotes(ctx, W, H, Date.now(), 16, 'rgba(251, 191, 36, 0.2)');
+      drawAAAVignette(ctx, W, H, 'rgba(245, 158, 11, 0.08)', 0.45);
       rafRef.current = requestAnimationFrame(loop);
     };
 

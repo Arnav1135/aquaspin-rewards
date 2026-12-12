@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { ResponsiveCanvas as Canvas } from '@/components/ui/ResponsiveCanvas';
 import { useFrame } from '@react-three/fiber';;
-import { OrbitControls, Environment, Text } from '@react-three/drei';
+import { OrbitControls, Environment, Text, ContactShadows } from '@react-three/drei';
+import { QualityManager, PostFXManager } from '@/engine/aaa';
 import * as THREE from 'three';
 import { BetControl } from '@/components/ui/BetControl';
 import { useAuthStore } from '@/features/authStore';
@@ -36,17 +37,21 @@ function HorseMesh({ position, color, progress, rank }: { position: [number, num
     <group ref={groupRef} position={position}>
       <mesh castShadow position={[0, 0.5, 0]}>
         <boxGeometry args={[1.5, 0.8, 0.6]} />
-        <meshStandardMaterial color={color} roughness={0.7} />
+        <meshPhysicalMaterial color={color} roughness={0.25} metalness={0.35} clearcoat={0.9} clearcoatRoughness={0.1} />
       </mesh>
       <mesh castShadow position={[0.7, 1.0, 0]}>
         <boxGeometry args={[0.6, 0.5, 0.4]} />
-        <meshStandardMaterial color={color} roughness={0.7} />
+        <meshPhysicalMaterial color={color} roughness={0.25} metalness={0.35} clearcoat={0.9} clearcoatRoughness={0.1} />
       </mesh>
       <mesh castShadow position={[0, 1.1, 0]}>
         <boxGeometry args={[0.4, 0.6, 0.4]} />
-        <meshStandardMaterial color="#ffffff" />
+        <meshPhysicalMaterial color="#f8fafc" roughness={0.2} metalness={0.5} clearcoat={1.0} />
       </mesh>
-      <Text position={[0, 1.8, 0]} fontSize={0.4} color="white" outlineColor="black" outlineWidth={0.02}>
+      <mesh position={[0, 0.92, 0]}>
+        <boxGeometry args={[0.55, 0.08, 0.64]} />
+        <meshStandardMaterial color="#fbbf24" metalness={0.9} roughness={0.15} emissive="#78350f" emissiveIntensity={0.35} />
+      </mesh>
+      <Text position={[0, 1.85, 0]} fontSize={0.42} color="#fef08a" outlineColor="black" outlineWidth={0.03}>
         {rank}
       </Text>
     </group>
@@ -223,24 +228,33 @@ export default function HorseRacing3DGame({ onClose }: { onClose?: () => void })
     <div className="w-full h-full flex flex-col lg:flex-row relative bg-[#0f172a] overflow-hidden rounded-xl border border-gray-800">
       <div className="relative flex-1 min-h-[400px] lg:min-h-full">
         <Canvas shadows camera={{ position: [15, 10, 15], fov: 60 }}>
-          <color attach="background" args={['#87CEEB']} />
-          <ambientLight intensity={0.5} />
-          <directionalLight 
-            castShadow 
-            position={[10, 20, 10]} 
-            intensity={1.5} 
-            shadow-mapSize={[1024, 1024]}
-          />
-          <Environment preset="park" />
-          
-          <RaceTrack progresses={progresses} />
-          
-          <OrbitControls 
-            target={[0, 0, 0]} 
-            maxPolarAngle={Math.PI / 2 - 0.1}
-            minDistance={10}
-            maxDistance={40}
-          />
+          <QualityManager>
+            <PostFXManager />
+            <color attach="background" args={['#0c192c']} />
+            <fog attach="fog" args={['#0c192c', 25, 85]} />
+            <ambientLight intensity={0.55} />
+            <hemisphereLight args={['#7dd3fc', '#1e293b', 0.6]} />
+            <directionalLight 
+              castShadow 
+              position={[12, 24, 12]} 
+              intensity={2.0} 
+              color="#fff7ed"
+              shadow-mapSize={[2048, 2048]}
+            />
+            <pointLight position={[-15, 8, 0]} intensity={1.8} color="#38bdf8" distance={40} />
+            <pointLight position={[15, 8, 0]} intensity={1.8} color="#fbbf24" distance={40} />
+            <Environment preset="sunset" />
+            
+            <RaceTrack progresses={progresses} />
+            <ContactShadows position={[0, -0.09, 0]} opacity={0.45} scale={60} blur={2} far={8} />
+            
+            <OrbitControls 
+              target={[0, 0, 0]} 
+              maxPolarAngle={Math.PI / 2 - 0.1}
+              minDistance={10}
+              maxDistance={40}
+            />
+          </QualityManager>
         </Canvas>
       </div>
       

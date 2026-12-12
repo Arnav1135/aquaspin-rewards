@@ -7,6 +7,7 @@ import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight, RotateCcw } from 'lucide-rea
 import { useAuthStore } from '@/features/authStore';
 import { secureRecordGameResult } from '@/lib/secureEconomy';
 import { audio } from '@/lib/audioEngine';
+import { drawAAAMotes, drawAAAVignette } from '@/lib/canvasAAAFX';
 import toast from 'react-hot-toast';
 
 interface Props { onClose: () => void }
@@ -160,6 +161,10 @@ export default function SnakeGame({ onClose }: Props) {
       ctx.globalAlpha = 1;
       ctx.shadowBlur = 0;
     });
+
+    // AAA Atmospheric Post-FX
+    drawAAAMotes(ctx, w, h, Date.now(), 16, 'rgba(0, 240, 255, 0.22)');
+    drawAAAVignette(ctx, w, h, 'rgba(0, 240, 255, 0.08)', 0.45);
 
     // HUD
     ctx.fillStyle = 'rgba(0,0,0,0.5)';

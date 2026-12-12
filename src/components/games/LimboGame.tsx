@@ -14,6 +14,7 @@ import { Card } from '@/components/ui/Card';
 import { BetControl } from '@/components/ui/BetControl';
 import { vibrate } from '@/lib/utils';
 import { audio } from '@/lib/audioEngine';
+import { drawAAAMotes, drawAAAVignette } from '@/lib/canvasAAAFX';
 import toast from 'react-hot-toast';
 
 interface LimboGameProps { onClose: () => void; }
@@ -144,6 +145,8 @@ export function LimboGame({ onClose }: any) {
       }
 
       ctx.restore();
+      drawAAAMotes(ctx, W, H, Date.now(), 20, 'rgba(56, 189, 248, 0.24)');
+      drawAAAVignette(ctx, W, H, 'rgba(6, 182, 212, 0.1)', 0.5);
       rAFRef.current = requestAnimationFrame(loop);
     };
 

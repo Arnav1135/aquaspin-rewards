@@ -183,6 +183,7 @@ export const GameShell: React.FC<GameShellProps> = ({ children, onClose }) => {
       </div>
 
       <div style={{ width: "100%", height: "100%", position: "relative", zIndex: 10 }}>
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(56,189,248,0.1),transparent_55%)]" />
         <ErrorBoundary onClose={handleExit}>
           <Suspense fallback={<div className="w-full h-full flex items-center justify-center text-white">Loading Engine...</div>}>
             {children}
